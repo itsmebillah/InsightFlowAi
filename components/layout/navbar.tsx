@@ -1,8 +1,5 @@
 "use client";
 import {
-  useTheme
-} from "next-themes";
-import {
   Bell,
   Search,
   Moon,

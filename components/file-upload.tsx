@@ -34,6 +34,12 @@ type KPIState = {
   averageSales: number;
 };
 
+type DataValue = string | number | boolean | Date | null | undefined;
+type DataRow = Record<string, DataValue>;
+type SalesDatum = { name: string; sales: number; profit?: number; quantity?: number };
+type TrendDatum = { month: string; sales: number };
+type ChartClickState = { activeLabel?: string | number };
+
 export default function FileUpload() {
 
   // =========================
@@ -47,25 +53,25 @@ export default function FileUpload() {
     useState(false);
 
   const [allData, setAllData] =
-    useState<any[]>([]);
+    useState<DataRow[]>([]);
 
   const [tableData, setTableData] =
-    useState<any[]>([]);
+    useState<DataRow[]>([]);
 
   const [chartData, setChartData] =
-    useState<any[]>([]);
+    useState<SalesDatum[]>([]);
 
   const [trendData, setTrendData] =
-    useState<any[]>([]);
+    useState<TrendDatum[]>([]);
 
   const [topProducts, setTopProducts] =
-    useState<any[]>([]);
+    useState<SalesDatum[]>([]);
 
   const [topCustomers, setTopCustomers] =
-    useState<any[]>([]);
+    useState<SalesDatum[]>([]);
 
   const [regionChartData, setRegionChartData] =
-    useState<any[]>([]);
+    useState<SalesDatum[]>([]);
 
   const [selectedRegion, setSelectedRegion] =
     useState("All");
@@ -159,9 +165,12 @@ export default function FileUpload() {
     "All",
     ...new Set(
       allData.map(
-        (row: any) =>
-          row.Region ||
-          row.region
+        (row) =>
+          String(
+            row.Region ||
+            row.region ||
+            "Unknown"
+          )
       )
     ),
   ];
@@ -170,9 +179,12 @@ export default function FileUpload() {
     "All",
     ...new Set(
       allData.map(
-        (row: any) =>
-          row.Category ||
-          row.category
+        (row) =>
+          String(
+            row.Category ||
+            row.category ||
+            "Unknown"
+          )
       )
     ),
   ];
@@ -182,7 +194,7 @@ export default function FileUpload() {
   // =========================
 
   const processDashboardData =
-    async (parsedData: any[]) => {
+    async (parsedData: DataRow[]) => {
 
       const columns =
         Object.keys(
@@ -221,7 +233,7 @@ export default function FileUpload() {
 
       const filteredData =
         parsedData.filter(
-          (row: any) => {
+          (row) => {
 
             const regionMatch =
               selectedRegion === "All" ||
@@ -258,7 +270,7 @@ export default function FileUpload() {
             ) {
 
               const currentDate =
-                new Date(rowDate);
+                new Date(String(rowDate));
 
               const start =
                 new Date(startDate);
@@ -288,7 +300,7 @@ export default function FileUpload() {
 
       const salesData =
         filteredData.map(
-          (row: any) =>
+          (row) =>
             Number(
               row[salesColumn] || 0
             )
@@ -324,7 +336,7 @@ export default function FileUpload() {
         filteredData.reduce(
           (
             acc: number,
-            row: any
+            row
           ) => {
 
             return (
@@ -361,12 +373,14 @@ export default function FileUpload() {
         > = {};
 
       filteredData.forEach(
-        (row: any) => {
+        (row) => {
 
           const category =
-            row[
-              categoryColumn
-            ] || "Unknown";
+            String(
+              row[
+                categoryColumn
+              ] || "Unknown"
+            );
 
           const value =
             Number(
@@ -418,7 +432,7 @@ export default function FileUpload() {
         > = {};
 
       filteredData.forEach(
-        (row: any) => {
+        (row) => {
 
           const rawDate =
             row.OrderDate ||
@@ -428,7 +442,7 @@ export default function FileUpload() {
           if (!rawDate) return;
 
           const date =
-            new Date(rawDate);
+            new Date(String(rawDate));
 
           const month =
             date.toLocaleString(
@@ -522,14 +536,16 @@ export default function FileUpload() {
         > = {};
 
       filteredData.forEach(
-        (row: any) => {
+        (row) => {
 
           const product =
-            row.Product ||
-            row[
-              "Product Name"
-            ] ||
-            "Unknown";
+            String(
+              row.Product ||
+              row[
+                "Product Name"
+              ] ||
+              "Unknown"
+            );
 
           const sales =
             Number(
@@ -565,12 +581,8 @@ export default function FileUpload() {
             })
           )
           .sort(
-            (
-              a: any,
-              b: any
-            ) =>
-              b.sales -
-              a.sales
+            (a, b) =>
+              b.sales - a.sales
           )
           .slice(0, 10);
 
@@ -589,14 +601,16 @@ export default function FileUpload() {
         > = {};
 
       filteredData.forEach(
-        (row: any) => {
+        (row) => {
 
           const customer =
-            row.Customer ||
-            row[
-              "Customer Name"
-            ] ||
-            "Unknown";
+            String(
+              row.Customer ||
+              row[
+                "Customer Name"
+              ] ||
+              "Unknown"
+            );
 
           const sales =
             Number(
@@ -632,12 +646,8 @@ export default function FileUpload() {
             })
           )
           .sort(
-            (
-              a: any,
-              b: any
-            ) =>
-              b.sales -
-              a.sales
+            (a, b) =>
+              b.sales - a.sales
           )
           .slice(0, 5);
 
@@ -656,12 +666,14 @@ export default function FileUpload() {
         > = {};
 
       filteredData.forEach(
-        (row: any) => {
+        (row) => {
 
           const region =
-            row[
-              regionColumn
-            ] || "Unknown";
+            String(
+              row[
+                regionColumn
+              ] || "Unknown"
+            );
 
           const sales =
             Number(
@@ -882,10 +894,7 @@ export default function FileUpload() {
 
   const sortedData =
     [...tableData].sort(
-      (
-        a: any,
-        b: any
-      ) => {
+      (a, b) => {
 
         if (
           !sortColumn
@@ -893,14 +902,18 @@ export default function FileUpload() {
           return 0;
 
         const aValue =
-          a[
-            sortColumn
-          ];
+          String(
+            a[
+              sortColumn
+            ] ?? ""
+          );
 
         const bValue =
-          b[
-            sortColumn
-          ];
+          String(
+            b[
+              sortColumn
+            ] ?? ""
+          );
 
         if (
           sortDirection ===
@@ -1428,7 +1441,7 @@ export default function FileUpload() {
                     chartData
                   }
                   onClick={(
-                    data: any
+                    data: ChartClickState
                   ) => {
 
                     if (
@@ -1437,7 +1450,7 @@ export default function FileUpload() {
                     ) {
 
                       setSelectedChartItem(
-                        data.activeLabel
+                        String(data.activeLabel)
                       );
                     }
                   }}
@@ -1773,14 +1786,14 @@ export default function FileUpload() {
 
             {allData
               .filter(
-                (row: any) =>
+                (row) =>
                   row.Category ===
                   selectedChartItem
               )
               .slice(0, 10)
               .map(
                 (
-                  row: any,
+                  row,
                   index
                 ) => (
 
@@ -1902,7 +1915,7 @@ export default function FileUpload() {
                       row
                     ).map(
                       (
-                        value: any,
+                        value,
                         i
                       ) => (
 
