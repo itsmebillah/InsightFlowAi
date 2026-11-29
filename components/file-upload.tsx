@@ -2,7 +2,7 @@
 
 import { useState, useRef } from "react";
 
-import { parseExcelFile } from "@/lib/parser";
+import { parseExcelFile, parseNumber } from "@/lib/parser";
 
 import { saveAs } from "file-saver";
 
@@ -301,8 +301,8 @@ export default function FileUpload() {
       const salesData =
         filteredData.map(
           (row) =>
-            Number(
-              row[salesColumn] || 0
+            parseNumber(
+              row[salesColumn]
             )
         );
 
@@ -341,10 +341,10 @@ export default function FileUpload() {
 
             return (
               acc +
-              Number(
+              parseNumber(
                 row[
                   profitColumn
-                ] || 0
+                ]
               )
             );
           },
@@ -383,10 +383,10 @@ export default function FileUpload() {
             );
 
           const value =
-            Number(
+            parseNumber(
               row[
                 salesColumn
-              ] || 0
+              ]
             );
 
           if (
@@ -453,10 +453,10 @@ export default function FileUpload() {
             );
 
           const sales =
-            Number(
+            parseNumber(
               row[
                 salesColumn
-              ] || 0
+              ]
             );
 
           if (
@@ -548,10 +548,10 @@ export default function FileUpload() {
             );
 
           const sales =
-            Number(
+            parseNumber(
               row[
                 salesColumn
-              ] || 0
+              ]
             );
 
           if (
@@ -613,10 +613,10 @@ export default function FileUpload() {
             );
 
           const sales =
-            Number(
+            parseNumber(
               row[
                 salesColumn
-              ] || 0
+              ]
             );
 
           if (
@@ -676,10 +676,10 @@ export default function FileUpload() {
             );
 
           const sales =
-            Number(
+            parseNumber(
               row[
                 salesColumn
-              ] || 0
+              ]
             );
 
           if (
