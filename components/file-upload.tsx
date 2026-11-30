@@ -214,6 +214,13 @@ export default function FileUpload() {
           "income",
         ]) || "Profit";
 
+      const quantityColumn =
+        detectColumn(columns, [
+          "quantity",
+          "qty",
+          "units",
+        ]) || "Quantity";
+
       const categoryColumn =
         detectColumn(columns, [
           "category",
@@ -369,7 +376,11 @@ export default function FileUpload() {
       const groupedData:
         Record<
           string,
-          number
+          {
+            sales: number;
+            profit: number;
+            quantity: number;
+          }
         > = {};
 
       filteredData.forEach(
@@ -382,13 +393,6 @@ export default function FileUpload() {
               ] || "Unknown"
             );
 
-          const value =
-            Number(
-              row[
-                salesColumn
-              ] || 0
-            );
-
           if (
             !groupedData[
               category
@@ -396,12 +400,39 @@ export default function FileUpload() {
           ) {
             groupedData[
               category
-            ] = 0;
+            ] = {
+              sales: 0,
+              profit: 0,
+              quantity: 0,
+            };
           }
 
           groupedData[
             category
-          ] += value;
+          ].sales +=
+            Number(
+              row[
+                salesColumn
+              ] || 0
+            );
+
+          groupedData[
+            category
+          ].profit +=
+            Number(
+              row[
+                profitColumn
+              ] || 0
+            );
+
+          groupedData[
+            category
+          ].quantity +=
+            Number(
+              row[
+                quantityColumn
+              ] || 0
+            );
         }
       );
 
@@ -409,11 +440,11 @@ export default function FileUpload() {
         Object.entries(
           groupedData
         ).map(
-          ([name, sales]) => ({
+          ([name, totals]) => ({
             name,
-            sales,
-            profit: sales,
-            quantity: sales,
+            sales: totals.sales,
+            profit: totals.profit,
+            quantity: totals.quantity,
           })
         );
 
