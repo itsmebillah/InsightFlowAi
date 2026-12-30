@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:unit": "node --test tests/csv.test.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
