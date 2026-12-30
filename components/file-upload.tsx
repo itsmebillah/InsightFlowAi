@@ -4,6 +4,8 @@ import { useState, useRef } from "react";
 
 import { parseExcelFile } from "@/lib/parser";
 
+import { rowsToCsv } from "@/lib/csv";
+
 import { saveAs } from "file-saver";
 
 import jsPDF from "jspdf";
@@ -776,25 +778,9 @@ export default function FileUpload() {
       )
         return;
 
-      const headers =
-        Object.keys(
-          tableData[0]
-        ).join(",");
-
-      const rows =
-        tableData.map(
-          (row) =>
-            Object.values(
-              row
-            ).join(",")
-        );
-
-      const csvContent =
-        [
-          headers,
-          ...rows,
-        ].join("\n");
-
+    const csvContent =
+      rowsToCsv(tableData);
+  
       const blob =
         new Blob(
           [csvContent],
